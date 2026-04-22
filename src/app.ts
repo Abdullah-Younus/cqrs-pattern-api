@@ -1,6 +1,9 @@
 import express from 'express';
+import { CreateCategoryCommand } from './write/commands/create-category.command';
 import { CreateProductCommand } from './write/commands/create-product.command';
+import { GetAllCategoriesQuery } from './read/queries/get-all-categories.query';
 import { GetAllProductsQuery } from './read/queries/get-all-products.query';
+import { GetCategoryByIdQuery } from './read/queries/get-category-by-id.query';
 import { GetProductByIdQuery } from './read/queries/get-product-by-id.query';
 import { createCommandRouter } from './write/routes/command.routes';
 import { createQueryRouter } from './read/routes/query.routes';
@@ -8,8 +11,11 @@ import { HttpError } from './shared/http-errors';
 
 type AppDependencies = {
   createProductCommand: CreateProductCommand;
+  createCategoryCommand: CreateCategoryCommand;
   getAllProductsQuery: GetAllProductsQuery;
   getProductByIdQuery: GetProductByIdQuery;
+  getAllCategoriesQuery: GetAllCategoriesQuery;
+  getCategoryByIdQuery: GetCategoryByIdQuery;
 };
 
 export const createApp = (deps: AppDependencies) => {
@@ -21,9 +27,16 @@ export const createApp = (deps: AppDependencies) => {
     res.json({ status: 'ok' });
   });
 
-  app.use('/commands', createCommandRouter(deps.createProductCommand));
-  app.use('/queries', createQueryRouter(deps.getAllProductsQuery, deps.getProductByIdQuery));
-;
+  app.use('/commands', createCommandRouter(deps.createProductCommand, deps.createCategoryCommand));
+  app.use(
+    '/queries',
+    createQueryRouter(
+      deps.getAllProductsQuery,
+      deps.getProductByIdQuery,
+      deps.getAllCategoriesQuery,
+      deps.getCategoryByIdQuery
+    )
+  );
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     if (error instanceof HttpError) {
       res.status(error.statusCode).json({ message: error.message });

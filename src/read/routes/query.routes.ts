@@ -1,10 +1,14 @@
 import { Router } from 'express';
+import { GetAllCategoriesQuery } from '../queries/get-all-categories.query';
 import { GetAllProductsQuery } from '../queries/get-all-products.query';
+import { GetCategoryByIdQuery } from '../queries/get-category-by-id.query';
 import { GetProductByIdQuery } from '../queries/get-product-by-id.query';
 
 export const createQueryRouter = (
   getAllProductsQuery: GetAllProductsQuery,
-  getProductByIdQuery: GetProductByIdQuery
+  getProductByIdQuery: GetProductByIdQuery,
+  getAllCategoriesQuery: GetAllCategoriesQuery,
+  getCategoryByIdQuery: GetCategoryByIdQuery
 ): Router => {
   const router = Router();
 
@@ -26,6 +30,29 @@ export const createQueryRouter = (
       }
 
       res.json(product);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/categories', async (_req, res, next) => {
+    try {
+      const categories = await getAllCategoriesQuery.execute();
+      res.json(categories);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/categories/:id', async (req, res, next) => {
+    try {
+      const category = await getCategoryByIdQuery.execute(req.params.id);
+      if (!category) {
+        res.status(404).json({ message: 'Category not found' });
+        return;
+      }
+
+      res.json(category);
     } catch (error) {
       next(error);
     }

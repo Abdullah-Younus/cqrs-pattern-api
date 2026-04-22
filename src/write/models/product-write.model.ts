@@ -1,18 +1,14 @@
-import { Connection, InferSchemaType, Schema } from 'mongoose';
+import { Connection } from 'mongoose';
+import { createProductWriteSchema } from '../../shared/product.schema';
 
-const productWriteSchema = new Schema(
-  {
-    name: { type: String, required: true, trim: true },
-    price: { type: Number, required: true, min: 0 }
-  },
-  {
-    versionKey: false,
-    timestamps: true,
-    collection: 'products'
-  }
-);
+const productWriteSchema = createProductWriteSchema();
 
-export type ProductWriteDocument = InferSchemaType<typeof productWriteSchema>;
+export type ProductWriteDocument = {
+  name: string;
+  price: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 export const createProductWriteModel = (connection: Connection) => {
   return connection.model<ProductWriteDocument>('ProductWrite', productWriteSchema);

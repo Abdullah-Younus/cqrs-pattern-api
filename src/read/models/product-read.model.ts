@@ -1,16 +1,15 @@
-import { Connection, InferSchemaType, Schema } from 'mongoose';
+import { Connection } from 'mongoose';
+import { createProductReadSchema } from '../../shared/product.schema';
 
-const productReadSchema = new Schema({
-    _id: { type: String, required: true },
-    name: { type: String, required: true, trim: true },
-    price: { type: Number, required: true, min: 0 },
-    createdAt: { type: Date, required: true },
-    updatedAt: { type: Date, required: true }
-}, { versionKey: false, collection: 'products_read' });
+const productReadSchema = createProductReadSchema();
 
-productReadSchema.index({ name: 1 });
-
-export type ProductReadDocument = InferSchemaType<typeof productReadSchema>;
+export type ProductReadDocument = {
+    _id: string;
+    name: string;
+    price: number;
+    createdAt: Date;
+    updatedAt: Date;
+};
 
 export const createProductReadModel = (connection: Connection) => {
     return connection.model<ProductReadDocument>('ProductRead', productReadSchema);
